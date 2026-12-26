@@ -11,7 +11,7 @@ const { user, isAuthenticated } = useAuth();
   const location = useLocation();
 
   const employerPath =
-    isAuthenticated && user.role === 'employer' ? '/employer-dashboard' : '/login';
+    isAuthenticated && user?.role === 'employer' ? '/employer-dashboard' : '/login';
 
   const navLinks = [
     { label: 'Find Jobs', path: '/find-jobs', icon: Compass },
