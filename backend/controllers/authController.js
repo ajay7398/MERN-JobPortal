@@ -100,8 +100,7 @@ export const logout = (req, res) => {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
-    path: "/", // Required so all /api/* routes receive the cookie
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/",
   });
 
   res.status(200).json({ message: "Logged out successfully" });
