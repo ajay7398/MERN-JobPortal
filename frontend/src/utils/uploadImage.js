@@ -3,19 +3,18 @@ import axiosInstance from './axiosInstance';
 
 const uploadImage = async (imageFile) => {
   const formData = new FormData();
-  // Append image file to form data
   formData.append('image', imageFile);
 
   try {
-    const response = await axiosInstance.post(API_PATHS.IMAGE.UPLOAD_IMAGE, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data', // Set header for file upload
-      },
-    });
-    return response.data; // Return response data
+    // Don't manually set Content-Type, let the browser automatically generate the header with boundary
+    const response = await axiosInstance.post(
+      API_PATHS.IMAGE.UPLOAD_IMAGE,
+      formData
+    );
+    return response.data;
   } catch (error) {
     console.error('Error uploading the image:', error);
-    throw error; // Rethrow error for handling
+    throw error;
   }
 };
 

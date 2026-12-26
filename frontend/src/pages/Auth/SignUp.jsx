@@ -196,7 +196,7 @@ function SignUp() {
       });
 
       if (response.data) {
-        login(response.data, token);
+        login(response.data);
       }
       setTimeout(() => {
         if (formData.role === 'employer') {
