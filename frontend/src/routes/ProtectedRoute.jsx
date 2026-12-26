@@ -18,9 +18,9 @@ function ProtectedRoute({ requiredRole }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && user.role !== requiredRole) {
+  if (requiredRole && user?.role !== requiredRole) {
     const fallbackPath =
-      user.role === 'employer' ? '/employer-dashboard' : '/find-jobs';
+      user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs';
     return <Navigate to={fallbackPath} replace />;
   }
 
