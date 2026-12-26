@@ -6,8 +6,7 @@ import { useAuth } from '../../../context/AuthContext';
 function Hero() {
   const navigate = useNavigate();
 
-  const isAuthenticated = false; // Replace with actual authentication logic
-  const {user} = useAuth();
+  const {user,isAuthenticated} = useAuth();
 
   const stats = [
     {
@@ -115,7 +114,7 @@ function Hero() {
             type="button"
             onClick={() =>
               navigate(
-                isAuthenticated && user.role === 'employer'
+                isAuthenticated && user?.role === 'employer'
                   ? '/employer-dashboard'
                   : '/login'
               )

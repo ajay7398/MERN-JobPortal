@@ -104,7 +104,7 @@ const { user, isAuthenticated } = useAuth();
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-white/[0.04] px-3 py-1.5">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#10B981] to-[#EAB308] text-xs font-bold text-[#06130D]">
-                      {user.name
+                      {user?.name
                         .split(' ')
                         .map((n) => n[0])
                         .join('')
@@ -112,13 +112,13 @@ const { user, isAuthenticated } = useAuth();
                         .toUpperCase()}
                     </div>
                     <span className="text-sm font-medium text-emerald-50">
-                      {user.fullName}
+                      {user.name}
                     </span>
                   </div>
 
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                     <Link
-                      to={user.role === 'employer' ? '/employer-dashboard' : '/find-jobs'}
+                      to={user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs'}
                       className="group inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] via-[#4ADE80] to-[#FACC15] px-4 py-2 text-sm font-semibold text-[#06130D] shadow-[0_6px_20px_rgba(16,185,129,0.3)] transition-shadow hover:shadow-[0_8px_26px_rgba(74,222,128,0.45)]"
                     >
                       Dashboard
@@ -206,12 +206,12 @@ const { user, isAuthenticated } = useAuth();
                         type="button"
                         onClick={() =>
                           handleNavigate(
-                            user.role === 'employer' ? '/employer-dashboard' : '/find-jobs'
+                            user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs'
                           )
                         }
                         className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-[#10B981] via-[#4ADE80] to-[#FACC15] px-4 py-3 text-sm font-semibold text-[#06130D]"
                       >
-                        <span>{user.fullName} — Dashboard</span>
+                        <span>{user.name} — Dashboard</span>
                         <ArrowUpRight size={16} />
                       </button>
                     ) : (
