@@ -5,7 +5,7 @@ import JobSeekerDashboard from './pages/JobSeeker/JobSeekerDashboard';
 import SavedJobs from './pages/JobSeeker/SavedJobs';
 import UserProfile from './pages/JobSeeker/UserProfile';
 import JobDetails from './pages/JobSeeker/JobDetails';
-import Signup from './pages/Auth/Signup';
+import Signup from "./pages/Auth/SignUp"
 import Login from './pages/Auth/Login';
 import EmployerDashboard from './pages/Employer/EmployerDashboard';
 import JobPostingForm from './pages/Employer/JobPostingForm';
