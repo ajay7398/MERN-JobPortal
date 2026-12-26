@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Urbanist", sans-serif;
+  --font-sans: "Urbanist", sans-serif;
+  --breakpoint-3xl: 1920px;
+
+  --color-canvas: #060F0B;
+  --color-surface: #091510;
+  --color-primary: #10B981;
+  --color-primary-glow: #34D399;
+  --color-accent: #FACC15;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-display);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: #F2F6F3;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.3);
+    color: #F2F6F3;
+  }
+}
