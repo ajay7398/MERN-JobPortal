@@ -43,7 +43,7 @@ function App() {
 
        
 
-        <Route path="/find-jobs" element={<JobSeekerDashboard />} />
+        <Route path="/find-jobs" element={user?<JobSeekerDashboard />:<Navigate to="/login" replace />} />
         <Route path="/job/:id" element={<JobDetails />} />
 
         {/* Protected Job Seeker Routes */}
