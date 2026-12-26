@@ -3,15 +3,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Briefcase, ArrowUpRight, Menu, X, Compass, Building2 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
+
 function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isLoggedIn = Boolean(isAuthenticated && user);
+  const displayName = user?.name || user?.fullName || 'User';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   const employerPath =
-    isAuthenticated && user?.role === 'employer' ? '/employer-dashboard' : '/login';
+    isLoggedIn && user?.role === 'employer' ? '/employer-dashboard' : '/login';
+  const dashboardPath =
+    user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs';
 
   const navLinks = [
     { label: 'Find Jobs', path: '/find-jobs', icon: Compass },
@@ -21,6 +34,9 @@ const { user, isAuthenticated } = useAuth();
   const handleNavigate = (path) => {
     navigate(path);
     setMobileMenuOpen(false);
+    if (path === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -100,25 +116,20 @@ const { user, isAuthenticated } = useAuth();
 
             {/* Auth buttons (Desktop) */}
             <div className="hidden items-center gap-3 md:flex">
-              {isAuthenticated ? (
+              {isLoggedIn ? (
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-white/[0.04] px-3 py-1.5">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#10B981] to-[#EAB308] text-xs font-bold text-[#06130D]">
-                      {user?.name
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')
-                        .slice(0, 2)
-                        .toUpperCase()}
+                      {initials}
                     </div>
                     <span className="text-sm font-medium text-emerald-50">
-                      {user.name}
+                      {displayName}
                     </span>
                   </div>
 
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                     <Link
-                      to={user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs'}
+                      to={dashboardPath}
                       className="group inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] via-[#4ADE80] to-[#FACC15] px-4 py-2 text-sm font-semibold text-[#06130D] shadow-[0_6px_20px_rgba(16,185,129,0.3)] transition-shadow hover:shadow-[0_8px_26px_rgba(74,222,128,0.45)]"
                     >
                       Dashboard
@@ -144,7 +155,6 @@ const { user, isAuthenticated } = useAuth();
                       to="/signup"
                       className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#10B981] via-[#4ADE80] to-[#FACC15] px-5 py-2 text-sm font-semibold text-[#06130D] shadow-[0_6px_20px_rgba(16,185,129,0.32)] transition-shadow hover:shadow-[0_8px_28px_rgba(74,222,128,0.48)]"
                     >
-                      {/* Sheen sweep on hover */}
                       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                       <span className="relative">Sign Up</span>
                       <ArrowUpRight
@@ -201,17 +211,13 @@ const { user, isAuthenticated } = useAuth();
                   })}
 
                   <div className="mt-2 border-t border-emerald-500/15 pt-3">
-                    {isAuthenticated ? (
+                    {isLoggedIn ? (
                       <button
                         type="button"
-                        onClick={() =>
-                          handleNavigate(
-                            user?.role === 'employer' ? '/employer-dashboard' : '/find-jobs'
-                          )
-                        }
+                        onClick={() => handleNavigate(dashboardPath)}
                         className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-[#10B981] via-[#4ADE80] to-[#FACC15] px-4 py-3 text-sm font-semibold text-[#06130D]"
                       >
-                        <span>{user.name} — Dashboard</span>
+                        <span>{displayName} — Dashboard</span>
                         <ArrowUpRight size={16} />
                       </button>
                     ) : (
