@@ -18,10 +18,12 @@ const storage = multer.diskStorage({
 // File filter
 const fileFilter = (req, file, cb) => {
  const allowedTypes = [
-  "image/jpeg", "image/jpg", "image/png",
-  "application/pdf",
-  "text/plain",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/svg+xml',
+  'application/pdf',
 ];
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
