@@ -11,7 +11,7 @@ router.post("/login", login);
 router.post("/logout", logout);
 router.get("/me", protect, getMe);
 
-router.post('/upload-image',protect, upload.single('image'), async (req, res) => {
+router.post('/upload-image', upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file provided' });
