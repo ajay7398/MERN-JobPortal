@@ -8,8 +8,8 @@ export const API_PATHS = {
     GET_PROFILE: "/api/auth/profile", // Get logged-in user details
     UPDATE_PROFILE: "/api/user/profile", // Update profile details
     DELETE_RESUME: "/api/user/resume", // Delete Resume details,
-    GET_USER:"/api/auth/me",   // for fetching user info
-LOGOUT:"/api/auth/logout"
+    GET_USER: "/api/auth/me",   // for fetching user info
+    LOGOUT: "/api/auth/logout"
   },
 
   DASHBOARD: {
@@ -35,7 +35,7 @@ LOGOUT:"/api/auth/logout"
     APPLY_TO_JOB: (id) => `/api/applications/${id}`,
     GET_ALL_APPLICATIONS: (id) => `/api/applications/job/${id}`,
     UPDATE_STATUS: (id) => `api/applications/${id}/status`,
-    GET_USER_APPLICATIONS:'/api/applications/my'
+    GET_USER_APPLICATIONS: '/api/applications/my'
   },
 
   IMAGE: {

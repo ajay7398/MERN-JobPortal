@@ -11,7 +11,7 @@ router.post("/login", login);
 router.post("/logout", logout);
 router.get("/me", protect, getMe);
 
-router.post('/upload-image', upload.single('image'), async (req, res) => {
+router.post('/upload-image',protect, upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file provided' });
@@ -21,17 +21,24 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
     const isDocument = ['text/plain', 'application/pdf',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ].includes(req.file.mimetype);
-    console.log(req.file)
+
+    if (!req.file?.path) {
+      return res.status(400).json({ message: "File path missing" });
+    }
     const result = await cloudinary.uploader.upload(req.file?.path, {
       resource_type: isDocument ? 'raw' : 'auto',
       folder: 'mern-uploads' // Custom folder for easier management
+    });
+
+    fs.unlink(req.file.path, (err) => {
+      if (err) console.warn("Could not delete temp file:", err);
     });
 
     res.json({
       imageUrl: result.secure_url,
       publicId: result.public_id,
       size: result.bytes,
-      format: result.format
+      format: result.format || req.file.mimetype,
     });
   } catch (error) {
     console.log("file uploading error: ", error)
