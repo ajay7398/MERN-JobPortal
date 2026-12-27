@@ -30,6 +30,7 @@ const EmployerProfilePage = () => {
 
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({ ...profileData });
+  const [previews, setPreviews] = useState({ avatar: '', logo: '' });
   const [uploading, setUploading] = useState({ avatar: false, logo: false });
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -48,55 +49,69 @@ const EmployerProfilePage = () => {
     }
   };
 
-  const handleImageUpload = async (file, type) => {
-    const uploadKey = type === 'avatar' ? 'avatar' : 'logo';
-    const fieldName = type === 'avatar' ? 'avatar' : 'companyLogo';
+ const handleImageUpload = async (file, type) => {
+  const uploadKey = type === 'avatar' ? 'avatar' : 'logo';
+  const fieldName = type === 'avatar' ? 'avatar' : 'companyLogo';
 
-    try {
-      setUploading((prev) => ({ ...prev, [uploadKey]: true }));
-      const imgUploadRes = await uploadImage(file);
-      const imageUrl =
-        imgUploadRes?.imageUrl || imgUploadRes?.url || imgUploadRes || '';
+  try {
+    setUploading((prev) => ({ ...prev, [uploadKey]: true }));
+    const imgUploadRes = await uploadImage(file);
+    const imageUrl =
+      imgUploadRes?.imageUrl ||
+      imgUploadRes?.url ||
+      imgUploadRes?.secure_url ||
+      (typeof imgUploadRes === 'string' ? imgUploadRes : '');
 
-      if (imageUrl) {
-        setFormData((prev) => ({
-          ...prev,
-          [fieldName]: imageUrl,
-        }));
-        toast.success(
-          `${type === 'avatar' ? 'Profile photo' : 'Company logo'} uploaded!`
-        );
-      }
-    } catch (error) {
-      console.error('Image upload failed:', error);
-      toast.error('Failed to upload image. Please try again.');
-    } finally {
-      setUploading((prev) => ({ ...prev, [uploadKey]: false }));
+    if (!imageUrl || imageUrl.startsWith('blob:')) {
+      throw new Error('Upload did not return a valid URL');
     }
-  };
+
+    setFormData((prev) => ({
+      ...prev,
+      [fieldName]: imageUrl,
+    }));
+    toast.success(
+      `${type === 'avatar' ? 'Profile photo' : 'Company logo'} uploaded!`
+    );
+  } catch (error) {
+    console.error('Image upload failed:', error);
+    toast.error('Failed to upload image. Please try again.');
+  } finally {
+    // Clear local preview once finished (success uses Cloudinary URL; failure reverts)
+    setPreviews((prev) => ({ ...prev, [uploadKey]: '' }));
+    setUploading((prev) => ({ ...prev, [uploadKey]: false }));
+  }
+};
+
 
   const handleImageChange = (e, type) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp','image/svg'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Please upload a JPG, PNG, or WEBP image.');
-      return;
-    }
+  const allowedTypes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp',
+    'image/svg+xml',
+  ];
+  if (!allowedTypes.includes(file.type)) {
+    toast.error('Please upload a JPG, PNG, WEBP, or SVG image.');
+    return;
+  }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size must be less than 5MB.');
-      return;
-    }
+  if (file.size > 5 * 1024 * 1024) {
+    toast.error('Image size must be less than 5MB.');
+    return;
+  }
 
-    // Show immediate local preview while uploading
-    const previewUrl = URL.createObjectURL(file);
-    const fieldName = type === 'avatar' ? 'avatar' : 'companyLogo';
-    setFormData((prev) => ({ ...prev, [fieldName]: previewUrl }));
+  const uploadKey = type === 'avatar' ? 'avatar' : 'logo';
+  const previewUrl = URL.createObjectURL(file);
+  setPreviews((prev) => ({ ...prev, [uploadKey]: previewUrl }));
 
-    handleImageUpload(file, type);
-  };
+  handleImageUpload(file, type);
+};
+
 
   const validateForm = () => {
     const newErrors = {};
@@ -111,49 +126,68 @@ const EmployerProfilePage = () => {
   };
 
   const handleSave = async (e) => {
-    if (e) e.preventDefault();
-    if (!validateForm()) return;
+  if (e) e.preventDefault();
 
-    setSaving(true);
-    try {
-      const endpoint =
-        API_PATHS?.AUTH?.UPDATE_PROFILE || '/api/user/profile';
+  // Wait until both image uploads finish
+  if (uploading.avatar || uploading.logo) {
+    toast.error('Please wait for image upload to finish.');
+    return;
+  }
 
-      const response = await axiosInstance.put(endpoint, {
-        name: formData.name.trim(),
-        avatar: formData.avatar,
-        companyName: formData.companyName.trim(),
-        companyDescription: formData.companyDescription.trim(),
-        companyLogo: formData.companyLogo,
-      });
+  // Never allow temporary blob: URLs to be saved to MongoDB
+  if (
+    formData.avatar?.startsWith('blob:') ||
+    formData.companyLogo?.startsWith('blob:')
+  ) {
+    toast.error('Image is not uploaded yet. Please re-upload and try again.');
+    return;
+  }
 
-      if (response.status === 200) {
-        const updated = response.data?.user || response.data || formData;
-        const nextProfile = {
-          name: updated.name ?? formData.name.trim(),
-          email: updated.email ?? formData.email,
-          avatar: updated.avatar ?? formData.avatar,
-          companyName: updated.companyName ?? formData.companyName.trim(),
-          companyDescription:
-            updated.companyDescription ?? formData.companyDescription.trim(),
-          companyLogo: updated.companyLogo ?? formData.companyLogo,
-        };
+  if (!validateForm()) return;
 
-        setProfileData(nextProfile);
-        setFormData(nextProfile);
-        updateUser?.(updated);
-        setEditMode(false);
-        toast.success('Profile updated successfully!');
-      }
-    } catch (error) {
-      console.error('Failed to update profile:', error);
-      toast.error(
-        error.response?.data?.message || 'Failed to update profile.'
-      );
-    } finally {
-      setSaving(false);
+  setSaving(true);
+  try {
+    const endpoint =
+      API_PATHS?.AUTH?.UPDATE_PROFILE || '/api/user/profile';
+
+    const payload = {
+      name: formData.name.trim(),
+      avatar: formData.avatar || '',
+      companyName: formData.companyName.trim(),
+      companyDescription: (formData.companyDescription || '').trim(),
+      companyLogo: formData.companyLogo || '',
+    };
+
+    const response = await axiosInstance.put(endpoint, payload);
+
+    if (response.status === 200) {
+      const updated = response.data?.user || response.data || payload;
+      const nextProfile = {
+        name: updated.name ?? payload.name,
+        email: updated.email ?? formData.email,
+        avatar: updated.avatar ?? payload.avatar,
+        companyName: updated.companyName ?? payload.companyName,
+        companyDescription:
+          updated.companyDescription ?? payload.companyDescription,
+        companyLogo: updated.companyLogo ?? payload.companyLogo,
+      };
+
+      setProfileData(nextProfile);
+      setFormData(nextProfile);
+      setPreviews({ avatar: '', logo: '' });
+      updateUser?.(updated);
+      setEditMode(false);
+      toast.success('Profile updated successfully!');
     }
-  };
+  } catch (error) {
+    console.error('Failed to update profile:', error);
+    toast.error(
+      error.response?.data?.message || 'Failed to update profile.'
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 
   const handleCancel = () => {
     setFormData({ ...profileData });

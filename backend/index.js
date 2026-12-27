@@ -24,7 +24,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use(cors({
-  origin: [
+  origin: [ 
     "https://nextrole-jobs.netlify.app",
     "http://localhost:5173"
   ],

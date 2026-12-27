@@ -20,7 +20,7 @@ function EditProfileDetails({
   errors
 }) {
 
-  console.log("formdata: ",formData)
+   
   return (
   
      formData &&  <form onSubmit={handleSave} className="space-y-8 p-6 sm:p-8">
