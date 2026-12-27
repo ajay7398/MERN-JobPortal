@@ -25,7 +25,7 @@ app.use(cookieParser());
 
 app.use(cors({
   origin: [
-    "https://nextrole-jobs.netlify.app",
+    // "https://nextrole-jobs.netlify.app",
     "http://localhost:5173"
   ],
   credentials: true
